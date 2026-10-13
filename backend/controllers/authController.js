@@ -110,7 +110,75 @@ const loginUser = async (req, res) => {
     });
   }
 };
+const updateProfile = async (req, res) => {
+  try {
+    const { name, branch, semester } = req.body;
+
+    if (name === undefined && branch === undefined && semester === undefined) {
+      return res.status(400).json({
+        message: "Provide at least one field to update"
+      });
+    }
+
+    const updates = {};
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return res.status(400).json({
+          message: "Name must be a non-empty string"
+        });
+      }
+      updates.name = name.trim();
+    }
+
+    if (branch !== undefined) {
+      if (typeof branch !== "string" || !branch.trim()) {
+        return res.status(400).json({
+          message: "Branch must be a non-empty string"
+        });
+      }
+      updates.branch = branch.trim();
+    }
+
+    if (semester !== undefined) {
+      const parsedSemester = Number(semester);
+
+      if (!Number.isInteger(parsedSemester) || parsedSemester < 1 || parsedSemester > 10) {
+        return res.status(400).json({
+          message: "Semester must be an integer between 1 and 10"
+        });
+      }
+
+      updates.semester = parsedSemester;
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { $set: updates },
+      { new: true, runValidators: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user
+    });
+  } catch (error) {
+    console.error("Profile update error:", error.message);
+
+    return res.status(500).json({
+      message: "Server error while updating profile"
+    });
+  }
+};
+
 module.exports = {
   registerUser,
-  loginUser
+  loginUser,
+  updateProfile
 };
