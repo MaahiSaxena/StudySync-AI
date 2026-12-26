@@ -218,3 +218,11 @@ __marimo__/
 .streamlit/secrets.toml
 # Node.js dependencies
 node_modules/
+
+# Document Intelligence
+backend/document_service/.venv/
+backend/document_service/chroma_db/
+backend/uploads/
+# StudySync Document Intelligence
+backend/uploads/
+backend/document_service/chroma_db/
